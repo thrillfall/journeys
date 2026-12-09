@@ -381,9 +381,13 @@ class AlbumCreator {
             return false;
         }
         try {
-            $stmt = $this->db->prepare('UPDATE *PREFIX*photos_albums SET name = ? WHERE album_id = ? AND user = ?');
-            $res = $stmt->execute([$sanitized, $albumId, $userId]);
-            return $res !== false;
+            $qb = $this->db->getQueryBuilder();
+            $qb->update('photos_albums')
+                ->set('name', $qb->createNamedParameter($sanitized))
+                ->where($qb->expr()->eq('album_id', $qb->createNamedParameter($albumId, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+                ->andWhere($qb->expr()->eq('user', $qb->createNamedParameter($userId)));
+            $qb->executeStatement();
+            return true;
         } catch (\Throwable $e) {
             try {
                 $this->logger->warning('Journeys: failed to rename Photos album', [
@@ -506,12 +510,15 @@ class AlbumCreator {
      */
     public function getAllAlbumsForUser(string $userId): array {
         try {
-            $stmt = $this->db->prepare('SELECT album_id, name FROM *PREFIX*photos_albums WHERE user = ? ORDER BY name ASC, album_id ASC');
-            $result = $stmt->execute([$userId]);
-            $rows = $result ? $result->fetchAll() : [];
-            if (!is_array($rows)) {
-                return [];
-            }
+            $qb = $this->db->getQueryBuilder();
+            $qb->select('album_id', 'name')
+                ->from('photos_albums')
+                ->where($qb->expr()->eq('user', $qb->createNamedParameter($userId)))
+                ->orderBy('name', 'ASC')
+                ->addOrderBy('album_id', 'ASC');
+            $result = $qb->executeQuery();
+            $rows = $result->fetchAll();
+            $result->closeCursor();
 
             return array_map(static function ($row) {
                 return [
@@ -567,10 +574,14 @@ class AlbumCreator {
      */
     public function getAlbumFileIdsForUser(string $userId, int $albumId): array {
         try {
-            // Verify the album is owned by this user
-            $stmt = $this->db->prepare('SELECT album_id FROM *PREFIX*photos_albums WHERE album_id = ? AND user = ?');
-            $res = $stmt->execute([$albumId, $userId]);
-            $ownRow = $res ? $res->fetch() : false;
+            $qb = $this->db->getQueryBuilder();
+            $qb->select('album_id')
+                ->from('photos_albums')
+                ->where($qb->expr()->eq('album_id', $qb->createNamedParameter($albumId, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+                ->andWhere($qb->expr()->eq('user', $qb->createNamedParameter($userId)));
+            $res = $qb->executeQuery();
+            $ownRow = $res->fetch();
+            $res->closeCursor();
             if ($ownRow === false) {
                 // Not owned by this user; we do not attempt shared albums here
                 return [];
