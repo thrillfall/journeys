@@ -80,8 +80,8 @@ class RenderClusterVideoCommand extends Command {
 
         try {
             $selection = $this->imageProvider->getSelectedImagesForAlbumId($user, (int)$albumId, $minGap, $maxImages, $boostFacesOverride);
-        } catch (NoImagesFoundException) {
-            $output->writeln('<comment>No images found for user.</comment>');
+        } catch (NoImagesFoundException $e) {
+            $output->writeln(sprintf('<comment>No images to render for album %s of user %s: %s</comment>', $albumId, $user, $e->getMessage()));
             return Command::SUCCESS;
         } catch (ClusterNotFoundException $e) {
             $output->writeln(sprintf('<error>Cluster for album id %s not found. %s</error>', $albumId, $e->getMessage()));
