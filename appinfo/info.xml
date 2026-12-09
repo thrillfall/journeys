@@ -17,6 +17,11 @@ Automatically clusters your photos by time and location into journeys (trips, va
     php occ journeys:cluster-create-albums <user>
 ]]></description>
   <changelog><![CDATA[
+  <h3>0.38.1 (2026-12-09)</h3>
+    <ul>
+      <li><b>Fixed:</b> on PostgreSQL, videos could not be created for any journey ("Album not found or empty"), and renaming a journey did not rename its album in Photos.</li>
+      <li><b>CLI:</b> the render commands now say why an album has nothing to render.</li>
+    </ul>
   <h3>0.38.0 (2026-11-19)</h3>
     <ul>
       <li><b>Year in review:</b> a film of about five minutes of your year, with an opening montage, a chapter for every month, a small map before every journey and your year in numbers at the end. It is created automatically on 28 December if you let Journeys create videos automatically, and appears in the Videos view.</li>
@@ -55,7 +60,7 @@ Automatically clusters your photos by time and location into journeys (trips, va
 ]]></changelog>
   <licence>agpl</licence>
   <author mail="thrillfall@disroot.org">thrillfall</author>
-  <version>0.38.0</version>
+  <version>0.38.1</version>
   <namespace>Journeys</namespace>
   <category>integration</category>
   <category>multimedia</category>
