@@ -17,6 +17,10 @@ Automatically clusters your photos by time and location into journeys (trips, va
     php occ journeys:cluster-create-albums <user>
 ]]></description>
   <changelog><![CDATA[
+  <h3>0.38.2 (2026-12-17)</h3>
+    <ul>
+      <li><b>Fixed:</b> journey videos could run for minutes longer than their photos, with the last photo standing still and no sound. This happened when the last part of a video held a single photo.</li>
+    </ul>
   <h3>0.38.1 (2026-12-09)</h3>
     <ul>
       <li><b>Fixed:</b> on PostgreSQL, videos could not be created for any journey ("Album not found or empty"), and renaming a journey did not rename its album in Photos.</li>
@@ -60,7 +64,7 @@ Automatically clusters your photos by time and location into journeys (trips, va
 ]]></changelog>
   <licence>agpl</licence>
   <author mail="thrillfall@disroot.org">thrillfall</author>
-  <version>0.38.1</version>
+  <version>0.38.2</version>
   <namespace>Journeys</namespace>
   <category>integration</category>
   <category>multimedia</category>

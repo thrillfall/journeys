@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.38.2] - 2026-12-17
+### Fixed
+- Video rendering: the portrait renderer skipped the closing `trim` when a chunk held a single segment. `zoompan` emits `d` frames for every looped input frame, so that still ran for several minutes; chunked renders (any source over 13 MP) whose last chunk held one segment ended in a frozen, silent tail, e.g. 336 s of video over 71 s of music. Single segments now take the same trim and fade-out as every other chunk.
+
 ## [0.38.1] - 2026-12-09
 ### Fixed
 - PostgreSQL: three queries on `oc_photos_albums` compared the unquoted `user` column, which PostgreSQL reads as the database session user, so they never matched. Video rendering failed for every album ("No images found for user" / "Album not found or empty"), renaming a journey did not rename its Photos album, custom names were not carried over after re-clustering, the year in review had no journey chapters, and `journeys:list-clusters` listed no Photos albums. They now use the query builder (#45).
