@@ -699,22 +699,8 @@ class ClusterVideoRenderer {
             }
         }
 
-        // If only one segment, just output it
-        if (count($segmentOutputLabels) === 1) {
-            $mergedLabel = $segmentOutputLabels[0];
-            $subbedLabel = $this->appendGroupSubtitles(
-                $filterParts,
-                $mergedLabel,
-                $segmentSubtitles,
-                $holds,
-                $width,
-                2, // shadow offset for portrait
-            );
-            $subbedLabel = $this->appendHeadings($filterParts, $subbedLabel, $segments, $holds, $style, $width, $height, 2);
-            $filterParts[] = sprintf('[%s]format=yuv420p[vout]', $subbedLabel);
-            return [implode(';', $filterParts), '[vout]'];
-        }
-
+        // A single segment still needs the closing trim: zoompan emits d frames per
+        // looped input frame, so an untrimmed still runs for minutes.
         // Stitch with xfade
         $totalDuration = array_sum($holds) + $transitionDuration;
         $prev = $segmentOutputLabels[0];
