@@ -17,6 +17,10 @@ Automatically clusters your photos by time and location into journeys (trips, va
     php occ journeys:cluster-create-albums <user>
 ]]></description>
   <changelog><![CDATA[
+  <h3>0.38.3 (2026-12-22)</h3>
+    <ul>
+      <li><b>Fixed:</b> a video could hang forever at full CPU when a journey contained camera RAW photos such as <code>.dng</code>. RAW photos stay in your journeys but are no longer used in videos; another photo takes their place. A photo that cannot be read is skipped instead of stopping the video.</li>
+    </ul>
   <h3>0.38.2 (2026-12-17)</h3>
     <ul>
       <li><b>Fixed:</b> journey videos could run for minutes longer than their photos, with the last photo standing still and no sound. This happened when the last part of a video held a single photo.</li>
@@ -64,7 +68,7 @@ Automatically clusters your photos by time and location into journeys (trips, va
 ]]></changelog>
   <licence>agpl</licence>
   <author mail="thrillfall@disroot.org">thrillfall</author>
-  <version>0.38.2</version>
+  <version>0.38.3</version>
   <namespace>Journeys</namespace>
   <category>integration</category>
   <category>multimedia</category>

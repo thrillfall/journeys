@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.38.3] - 2026-12-22
+### Fixed
+- Video rendering: camera RAW files (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf` and the rest of Nextcloud's `image/x-dcraw` family) are no longer picked for journey videos or the year in review. ffmpeg cannot decode most of them, and with the looped still input it retried the failing frame forever at full CPU. They still belong to their journey and album (#47).
+- Video rendering: `ClusterVideoFilePreparer` decodes one frame of every still before it goes to the renderer and skips, with a log warning, any it cannot read, so no other unreadable photo can stall a render either.
+
 ## [0.38.2] - 2026-12-17
 ### Fixed
 - Video rendering: the portrait renderer skipped the closing `trim` when a chunk held a single segment. `zoompan` emits `d` frames for every looped input frame, so that still ran for several minutes; chunked renders (any source over 13 MP) whose last chunk held one segment ended in a frozen, silent tail, e.g. 336 s of video over 71 s of music. Single segments now take the same trim and fade-out as every other chunk.
