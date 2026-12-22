@@ -49,6 +49,25 @@ class Image {
         return false;
     }
 
+    private const RAW_EXTENSIONS = [
+        '3fr', 'arw', 'cr2', 'cr3', 'crw', 'dcr', 'dng', 'erf', 'iiq', 'k25', 'kdc',
+        'mef', 'mos', 'mrw', 'nef', 'nrw', 'orf', 'pef', 'raf', 'raw', 'rw2', 'rwl',
+        'sr2', 'srf', 'srw', 'x3f', 'xrf',
+    ];
+
+    /**
+     * Camera RAW files belong in journeys but not in videos: ffmpeg cannot decode
+     * most of them, and with a looped input it retries the failing frame forever.
+     */
+    public static function isRawFile(string $path): bool {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        return in_array($extension, self::RAW_EXTENSIONS, true);
+    }
+
+    public function isRaw(): bool {
+        return self::isRawFile($this->path);
+    }
+
     public function isUsable(): bool {
         return !self::isLikelyScreenshot($this->w, $this->h, $this->cameraMake, $this->cameraModel, $this->path);
     }

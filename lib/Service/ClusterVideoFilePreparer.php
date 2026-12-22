@@ -5,12 +5,17 @@ use OCA\Journeys\Model\Image;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Process\Process;
 
 class ClusterVideoFilePreparer {
     public function __construct(
         private IRootFolder $rootFolder,
         private VideoClipExtractor $clipExtractor,
+        private LoggerInterface $logger,
     ) {}
+
+    private const DECODE_PROBE_TIMEOUT_SECONDS = 30;
 
     /**
      * @param string $user
@@ -47,7 +52,7 @@ class ClusterVideoFilePreparer {
                 }
                 continue;
             }
-            if (str_starts_with($mime, 'image/') === false) {
+            if (str_starts_with($mime, 'image/') === false || $mime === 'image/x-dcraw' || $img->isRaw()) {
                 continue;
             }
 
@@ -64,6 +69,15 @@ class ClusterVideoFilePreparer {
                 stream_copy_to_stream($sourceStream, $destinationStream);
                 fclose($sourceStream);
                 fclose($destinationStream);
+                if (!$this->isDecodableStill($destinationPath)) {
+                    $this->logger->warning('Journeys: skipping a photo ffmpeg cannot decode', [
+                        'app' => 'journeys',
+                        'fileId' => $img->fileid,
+                        'path' => $relativePath,
+                    ]);
+                    @unlink($destinationPath);
+                    continue;
+                }
                 $files[] = $destinationPath;
                 $preparedImages[] = $img;
                 $index++;
@@ -118,6 +132,21 @@ class ClusterVideoFilePreparer {
             $files[] = $clipPath;
         }
         return $ok;
+    }
+
+    /**
+     * The renderers loop every still with `-loop 1`; a frame the decoder rejects is
+     * then retried forever and the render never ends. Decode one frame up front.
+     */
+    private function isDecodableStill(string $path): bool {
+        $process = new Process(['ffmpeg', '-v', 'error', '-xerror', '-i', $path, '-frames:v', '1', '-f', 'null', '-']);
+        $process->setTimeout(self::DECODE_PROBE_TIMEOUT_SECONDS);
+        try {
+            $process->run();
+        } catch (\Throwable) {
+            return false;
+        }
+        return $process->isSuccessful();
     }
 
     public function cleanup(string $workingDir): void {

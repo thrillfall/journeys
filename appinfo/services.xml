@@ -114,6 +114,7 @@
     <service id="OCA\Journeys\Service\ClusterVideoFilePreparer">
       <argument type="service" id="OCP\Files\IRootFolder"/>
       <argument type="service" id="OCA\Journeys\Service\VideoClipExtractor"/>
+      <argument type="service" id="Psr\Log\LoggerInterface"/>
     </service>
     <service id="OCA\Journeys\Service\ClusterVideoMusicProvider"/>
     <service id="OCA\Journeys\Service\ClusterVideoRenderer">

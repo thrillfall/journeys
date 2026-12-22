@@ -29,7 +29,7 @@ class VideoStorySelector {
                 if ($includeVideoClips && ($img->videoDuration ?? 0) >= self::MIN_CLIP_SOURCE_SECONDS) {
                     $videos[] = $img;
                 }
-            } else {
+            } elseif (!$img->isRaw()) {
                 $photos[] = $img;
             }
         }
